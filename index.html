@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensive for Arcas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-soft: #ffcad4;
+            --pink-bright: #ff4d6d;
+            --cream: #fdf0d5;
+            --dark: #4a4a4a;
+        }
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fff5f5;
+            color: var(--dark);
+            overflow: hidden;
+            height: 100%;
+        }
+        .screen {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .active { display: flex; }
+        
+        /* UI Elements */
+        h2 { font-weight: 600; margin-bottom: 10px; }
+        .btn-main {
+            padding: 12px 30px;
+            background: var(--pink-bright);
+            color: white; border: none;
+            border-radius: 25px; cursor: pointer;
+            font-size: 16px; transition: 0.3s;
+        }
+        .timer { font-size: 18px; color: var(--pink-bright); margin-bottom: 15px; font-weight: bold; }
+
+        /* Game 1: PIN */
+        .pin-display { font-size: 30px; letter-spacing: 10px; margin-bottom: 20px; height: 40px; color: var(--pink-bright); }
+        .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .pin-btn { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--pink-soft); background: white; font-size: 20px; cursor: pointer; }
+
+        /* Game 2: Growing Heart */
+        #heart-container { position: relative; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; }
+        #heart-icon { font-size: 50px; cursor: pointer; transition: transform 0.1s ease-out; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        /* Game 3: Catch */
+        #catch-box { width: 100%; max-width: 400px; height: 300px; border: 2px dashed var(--pink-soft); position: relative; overflow: hidden; background: white; border-radius: 15px; }
+        .target { position: absolute; font-size: 30px; cursor: pointer; }
+
+        /* Game 4: RPS (Gunting Batu Kertas) */
+        .rps-btns button { font-size: 40px; margin: 10px; background: white; border: 2px solid var(--pink-soft); border-radius: 10px; cursor: pointer; }
+
+        /* Game 5: Box/Gift */
+        .gift-box { font-size: 80px; cursor: pointer; transition: 0.3s; }
+        .gift-box:hover { transform: scale(1.1); }
+
+        /* Game 6: Jar */
+        .jar { width: 120px; height: 160px; border: 4px solid var(--dark); border-radius: 20px 20px 50px 50px; position: relative; cursor: pointer; background: rgba(255,255,255,0.5); }
+        .note-item { background: var(--cream); padding: 8px; margin: 4px; border-radius: 5px; font-size: 13px; display: inline-block; animation: popIn 0.3s; }
+        
+        /* Final Message */
+        .final-card { background: white; padding: 30px; border-radius: 20px; max-width: 500px; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: left; line-height: 1.6; }
+
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="s1" class="screen active">
+        <h1>Halo Adesayang ❤️</h1>
+        <p>Ada kejutan kecil untuk Arcas dari Shobert.</p>
+        <button class="btn-main" onclick="go(2)">Mulai Kejutan</button>
+    </div>
+
+    <div id="s2" class="screen">
+        <h2>Masukkan PIN Rahasia</h2>
+        <p>Petunjuk: Tanggal jadian kita (DDMM)</p>
+        <div id="pin-view" class="pin-display">____</div>
+        <div class="pin-grid" id="pin-pad"></div>
+    </div>
+
+    <div id="s3" class="screen">
+        <h2>Game 1: Pompa Cintanya!</h2>
+        <p>Klik/Tap terus menerus sampai hatinya memenuhi layar!</p>
+        <div id="heart-container">
+            <div id="heart-icon">❤️</div>
+        </div>
+    </div>
+
+    <div id="s4" class="screen">
+        <h2>Game 2: Tangkap 10 Hati!</h2>
+        <div id="t-catch" class="timer">Waktu: 15s</div>
+        <div id="catch-box"></div>
+    </div>
+
+    <div id="s5" class="screen">
+        <h2>Game 3: Kalahkan Aku!</h2>
+        <p>Menangkan 1x saja Suit (Gunting Batu Kertas)</p>
+        <div class="rps-btns">
+            <button onclick="playRPS('💎')">💎</button>
+            <button onclick="playRPS('📜')">📜</button>
+            <button onclick="playRPS('✂️')">✂️</button>
+        </div>
+        <div id="rps-result" style="margin-top: 20px; font-weight: bold;"></div>
+    </div>
+
+    <div id="s6" class="screen">
+        <h2>Game 4: Cari Kotak Hadiah!</h2>
+        <p>Klik kotak yang benar (1 dari 3)</p>
+        <div style="display:flex; gap: 20px;">
+            <div class="gift-box" onclick="checkGift(false)">📦</div>
+            <div class="gift-box" onclick="checkGift(true)">📦</div>
+            <div class="gift-box" onclick="checkGift(false)">📦</div>
+        </div>
+    </div>
+
+    <div id="s7" class="screen">
+        <h2>Game 5: Pesan dalam Toples</h2>
+        <p>Klik toples sampai semua pesan keluar!</p>
+        <div class="jar" onclick="popJar()">
+            <div style="text-align: center; font-size: 40px; margin-top: 40px;">🍯</div>
+        </div>
+        <div id="jar-messages" style="margin-top: 20px;"></div>
+    </div>
+
+    <div id="s8" class="screen">
+        <div class="final-card">
+            <p>hallo adesayang, happy mensive yang ke 2 bulan bb. It's far enough for us to be together, i hope i can be with u longer, share stories together and laugh together. Glad to know u bebee, I'm so lucky to have met you and even become your lover.<br><br>
+            Adesayang, maaf karena aku belum bisa jadi pasangan yang terbaik tapi aku bakalan selalu berusaha untuk menjadi kekasih yang baik buat kamu bebee. Maaf aku masih banyak kurangnya, maaf juga karena ada kalanya aku bikin kamu sakit hati, adee... kalau kamu kurang suka sama sikap aku, kamu bisa bilang ke aku sayang, aku akan evaluasi diri aku karena ini juga demi hubungan kita.<br><br>
+            It's a pleasure to be your lover. I'm so happy to receive your attention and affection. I love you more than anything. I love u 224 sayang, today, tomorrow, forever adesayang arcas.</p>
+            <p style="text-align: right; font-weight: bold;">— Shobert</p>
+        </div>
+    </div>
+
+    <script>
+        function go(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('s'+n).classList.add('active');
+            if(n === 2) initPin();
+            if(n === 3) initHeart();
+            if(n === 4) initCatch();
+        }
+
+        // --- PIN SYSTEM ---
+        function initPin() {
+            const pad = document.getElementById('pin-pad');
+            pad.innerHTML = '';
+            let code = "";
+            const correct = "2112"; // 21 Desember
+            for(let i=1; i<=9; i++){
+                let b = document.createElement('button'); b.className='pin-btn'; b.innerText=i;
+                b.onclick = () => {
+                    code += i; document.getElementById('pin-view').innerText = code.padEnd(4, '_');
+                    if(code === correct) go(3);
+                    else if(code.length >= 4) { code = ""; document.getElementById('pin-view').innerText = "____"; }
+                };
+                pad.appendChild(b);
+            }
+        }
+
+        // --- HEART GROWING (REVISED) ---
+        function initHeart() {
+            const h = document.getElementById('heart-icon');
+            let size = 50;
+            const grow = () => {
+                size += 20;
+                h.style.transform = `scale(${size/50})`;
+                if(size > 600) {
+                    h.onclick = null;
+                    go(4);
+                }
+            };
+            h.onclick = grow;
+            h.ontouchstart = (e) => { e.preventDefault(); grow(); };
+        }
+
+        // --- CATCH GAME ---
+        function initCatch() {
+            let score = 0; let time = 15;
+            const box = document.getElementById('catch-box');
+            const timer = setInterval(() => {
+                time--; document.getElementById('t-catch').innerText = `Waktu: ${time}s`;
+                if(time <= 0) { clearInterval(timer); if(score < 10) { alert("Ayo lebih cepat!"); go(4); } }
+            }, 1000);
+
+            const spawn = setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'target'; h.innerHTML = '❤️';
+                h.style.left = Math.random()*80+'%'; h.style.top = Math.random()*80+'%';
+                h.onclick = () => { score++; h.remove(); if(score >= 10){ clearInterval(timer); clearInterval(spawn); go(5); } };
+                box.appendChild(h);
+                setTimeout(() => h.remove(), 1000);
+            }, 600);
+        }
+
+        // --- RPS GAME ---
+        function playRPS(player) {
+            const options = ['💎', '📜', '✂️'];
+            const bot = options[Math.floor(Math.random()*3)];
+            const res = document.getElementById('rps-result');
+            if(player === bot) res.innerText = `Seri! Kamu ${player} vs Aku ${bot}`;
+            else if((player==='💎'&&bot==='✂️') || (player==='📜'&&bot==='💎') || (player==='✂️'&&bot==='📜')) {
+                res.innerText = "Kamu Menang!"; setTimeout(() => go(6), 1000);
+            } else res.innerText = `Kamu Kalah! Kamu ${player} vs Aku ${bot}`;
+        }
+
+        // --- GIFT GAME ---
+        function checkGift(win) {
+            if(win) { alert("Yeay ketemu!"); go(7); }
+            else alert("Zonong! Coba kotak lain.");
+        }
+
+        // --- JAR GAME ---
+        const msgList = ["aku sayang arcas", "arcas keren arcas hebat", "i love u my sunshine", "i love u 224, adesayang", "shobert sayang arcas", "pacarku keren", "i love u more than anything"];
+        let msgIdx = 0;
+        function popJar() {
+            if(msgIdx < msgList.length) {
+                const d = document.getElementById('jar-messages');
+                const s = document.createElement('span'); s.className='note-item';
+                s.innerText = msgList[msgIdx]; d.appendChild(s);
+                msgIdx++;
+            } else {
+                const btn = document.createElement('button');
+                btn.className = 'btn-main'; btn.innerText = "Terakhir Dari Aku...";
+                btn.onclick = () => go(8);
+                document.getElementById('s7').appendChild(btn);
+            }
+        }
+    </script>
+</body>
+</html>
+
